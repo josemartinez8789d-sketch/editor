@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anijam-Style Studio + Claude Skills & Google Console</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: #121622;
+      --card2: #192032;
+      --accent: #ff3b30;
+      --gold: #ffcc00;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a324b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+
+    header {
+      background: linear-gradient(135deg, #1f0a24, #121622);
+      border-bottom: 2px solid var(--purple);
+      padding: 13px 12px; text-align: center; position: sticky; top: 0; z-index: 100;
+    }
+    header h1 { font-size: 1.06rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.5px; }
+    header p { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+    .tabs {
+      display: flex; gap: 6px; padding: 10px; overflow-x: auto;
+      background: #0c0f18; border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 850px) { .tabs { justify-content: center; } }
+    .tab-btn {
+      flex: 0 0 auto; background: var(--card2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 13px; border-radius: 10px; font-weight: 700; font-size: 0.81rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+    .container { max-width: 1180px; margin: 14px auto; padding: 0 12px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 880px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+    .card h2 { font-size: 1rem; color: var(--gold); margin-bottom: 8px; }
+    .card h3 { font-size: 0.88rem; color: #fff; margin: 12px 0 6px; }
+
+    label { display: block; font-size: 0.79rem; color: var(--muted); margin: 9px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: #0a0d16; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 0.86rem;
+    }
+    textarea { min-height: 95px; resize: vertical; font-family: inherit; }
+    .code-area { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; min-height: 130px; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--purple); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 13px; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+      margin-top: 8px; width: 100%; text-decoration: none;
+    }
+    .btn-flex { flex: 1; width: auto; min-width: 115px; }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-blue { background: var(--blue); }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-red { background: var(--accent); }
+    .btn-dark { background: #262f45; }
+
+    .skill-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card2); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px; font-size: 0.77rem; cursor: pointer; margin: 4px 4px 0 0;
+    }
+    .skill-pill.active { border-color: var(--gold); background: #2a1f47; color: var(--gold); }
+
+    .char-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 8px; margin-top: 8px;
+    }
+    .char-card {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 6px; text-align: center;
+    }
+    .char-card img { width: 100%; height: 64px; object-fit: contain; border-radius: 6px; background: #07090f; }
+    .char-card span { display: block; font-size: 0.72rem; margin-top: 4px; color: var(--gold); font-weight: 700; }
+
+    .story-block {
+      background: var(--card2); border: 1px solid var(--border); border-left: 4px solid var(--purple);
+      border-radius: 10px; padding: 11px; margin-top: 10px;
+    }
+    .story-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .story-block-head strong { color: var(--gold); font-size: 0.86rem; }
+
+    .stage-box {
+      display: flex; flex-direction: column; align-items: center;
+      background: #040508; border-radius: 14px; padding: 10px; border: 1px dashed var(--border);
+    }
+    .phone-frame {
+      width: 100%; max-width: 360px; aspect-ratio: 9 / 16;
+      background: #0f172a; border: 2px solid #334155; border-radius: 14px;
+      overflow: hidden; position: relative;
+    }
+    .phone-frame canvas, .phone-frame iframe {
+      width: 100%; height: 100%; display: block; border: 0;
+    }
+
+    .alert {
+      background: rgba(255, 204, 0, 0.1); border-left: 4px solid var(--gold);
+      padding: 10px 12px; border-radius: 8px; font-size: 0.81rem; margin: 10px 0; line-height: 1.45;
+    }
+    .alert-red { background: rgba(255, 59, 48, 0.12); border-left-color: var(--accent); }
+    .alert-green { background: rgba(34, 197, 94, 0.12); border-left-color: var(--green); }
+
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; background: #262f47; color: var(--gold); margin: 2px 2px 0 0;
+    }
+    .channel-box {
+      display: flex; align-items: center; gap: 12px; background: var(--card2);
+      padding: 12px; border-radius: 10px; margin-top: 10px; border: 1px solid var(--border);
+    }
+    .channel-box img { width: 50px; height: 50px; border-radius: 50%; }
+    .video-row {
+      background: #0d111d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 0.81rem; line-height: 1.4;
+    }
+    .script-output {
+      white-space: pre-wrap; background: #090c14; padding: 12px;
+      border-radius: 10px; border: 1px solid var(--border); font-size: 0.82rem;
+      line-height: 1.45; margin-top: 10px; max-height: 360px; overflow-y: auto;
+    }
+    .progress-bar { width: 100%; height: 14px; background: #1e2538; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--gold)); width: 0%; transition: 0.3s; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Anijam-Style Studio + Claude Skills</h1>
+  <p>Claude Skills (.md/.txt) • Personajes Propios • Animación 9:16 • Google Console & YouTube</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="openTab('tab-skills', this)">🧠 1. Claude Skills & Prompts</button>
+  <button class="tab-btn" onclick="openTab('tab-anijam', this)">🎬 2. Estudio Anijam (Story Blocks & Visor)</button>
+  <button class="tab-btn" onclick="openTab('tab-auditoria', this)">📊 3. Google Console & Canales</button>
+  <button class="tab-btn" onclick="openTab('tab-monetizar', this)">💰 4. Monetización</button>
+  <button class="tab-btn" onclick="openTab('tab-subida', this)">🚀 5. Subir Video</button>
+</nav>
+
+<div class="container">
+
+  <!-- TAB 1: CLAUDE SKILLS + PROMPTS -->
+  <section id="tab-skills" class="panel active">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>🧩 1. Meter tu Claude Skill (SKILL.md / Prompt)</h2>
+        <label>Subir archivo de Skill desde tu celular o PC (.md, .txt, .json):</label>
+        <input type="file" id="skillFileInput" accept=".md,.txt,.json,.markdown" />
+
+        <label>Nombre de la Skill:</label>
+        <input type="text" id="skillName" placeholder="Ej: Mi Skill Animación Viral Free Fire" />
+
+        <label>Contenido / Instrucciones de la Claude Skill:</label>
+        <textarea id="skillContent" class="code-area" placeholder="Pega aquí todo el contenido de tu SKILL.md de Claude..."></textarea>
+
+        <div class="btn-row">
+          <button class="btn btn-flex btn-gold" onclick="saveSkill()">💾 Guardar Skill</button>
+          <button class="btn btn-flex btn-dark" onclick="loadExampleSkill()">✨ Cargar Skill Ejemplo</button>
+        </div>
+
+        <h3>Tus Skills Guardadas:</h3>
+        <div id="savedSkillsList"></div>
+
+        <h3>🎭 Personajes Propios (sin copiar nombres ajenos):</h3>
+        <label>Subir imágenes de tus personajes desde tu explorador:</label>
+        <input type="file" id="charBankUpload" accept="image/*" multiple />
+        <div id="charBankGrid" class="char-grid"></div>
+        <button class="btn btn-dark" style="font-size:0.78rem;padding:7px;" onclick="rollOriginalPair()">🎲 Sugerir Nombres Originales (Sin Copiar)</button>
+        <input type="text" id="customCharsDesc" style="margin-top:6px;" value="Fercho (sudadera amarilla neón, gorra verde hacia atrás) y Kiko (lentes redondos, chaleco azul eléctrico)" />
+      </div>
+
+      <div class="card">
+        <h2>🚀 2. Ejecutar Skill + Tu Prompt (Modo Anijam)</h2>
+        <label>Estilo de Animación (como Anijam AI):</label>
+        <select id="anijamStyle">
+          <option value="Anime 2D Free Fire (bordes negros gruesos, colores súper saturados, expresiones exageradas)">Anime 2D Cómic / Free Fire (Más viral)</option>
+          <option value="Cartoon 2D estilo South Park / animación rápida con rebote">Cartoon 2D Humor</option>
+          <option value="Anime estilo Studio Ghibli cinematográfico">Anime Ghibli</option>
+          <option value="3D Cinemático estilizado tipo juego">3D Cinemático</option>
+        </select>
+
+        <label>Tu Prompt / Idea del Video:</label>
+        <textarea id="userPrompt" placeholder="Ej: Haz un Short de 33 segundos: ¿Qué pasaría si Fercho cambia a su amigo Kiko por una novia tóxica en plena partida? Día 1, Día 2 y Día 3 con giro cómico."></textarea>
+
+        <label>¿Qué quieres que produzca tu Skill?</label>
+        <select id="outputMode">
+          <option value="code">🎬 Código HTML5/Canvas Animado en Vivo (se ejecuta aquí en 9:16)</option>
+          <option value="blocks">🎞️ Story Blocks estilo Anijam (Escenas + Prompts Lip-Sync)</option>
+        </select>
+
+        <label>Tu Claude API Key (Opcional, se guarda solo en tu navegador):</label>
+        <input type="password" id="claudeApiKey" placeholder="sk-ant-api03-..." />
+        <label>Modelo Claude:</label>
+        <select id="claudeModel">
+          <option value="claude-sonnet-5-5">claude-sonnet-5-5</option>
+          <option value="claude-opus-5-5">claude-opus-5-5</option>
+          <option value="claude-fable-5-2">claude-fable-5-2</option>
+          <option value="claude-haiku-5-5">claude-haiku-5-5</option>
+        </select>
+
+        <div class="btn-row">
+          <button class="btn btn-flex btn-green" onclick="runSkillWithClaudeAPI()">🤖 Ejecutar Skill con Claude API</button>
+          <button class="btn btn-flex btn-blue" onclick="copyMegaPrompt()">📋 Copiar Súper-Prompt (Sin API)</button>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-flex btn-dark" href="https://www.anijam.ai" target="_blank">🌐 Abrir Anijam.ai</a>
+          <a class="btn btn-flex btn-dark" href="https://claude.ai" target="_blank">🌐 Abrir Claude.ai</a>
+        </div>
+
+        <div id="claudeStatus" class="alert" style="display:none;"></div>
+        <div id="claudeRawOutput" class="script-output" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VISOR ANIJAM -->
+  <section id="tab-anijam" class="panel">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>🎞️ Workspace Estilo Anijam (Story Blocks & Código Skill)</h2>
+
+        <label>Modo del Visor 9:16:</label>
+        <select id="stageMode" onchange="switchStageMode()">
+          <option value="blocks">🎞️ Story Blocks (Clips MP4 / Imágenes + Audios + Subtítulos)</option>
+          <option value="sandbox">⚡ Animación Generada por Claude Skill (HTML5 / Canvas / Three.js)</option>
+        </select>
+
+        <div id="sandboxControls" style="display:none;">
+          <label>Pega aquí el código HTML/JS animado que te dio tu Claude Skill:</label>
+          <textarea id="skillHtmlCode" class="code-area" placeholder="<!DOCTYPE html>..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-flex btn-green" onclick="runSandboxAnimation()">▶️ Ejecutar Animación en 9:16</button>
+            <button class="btn btn-flex btn-dark" onclick="downloadSandboxHtml()">💾 Descargar HTML</button>
+          </div>
+        </div>
+
+        <div id="blocksControls">
+          <div id="storyBlocksContainer"></div>
+          <div class="btn-row">
+            <button class="btn btn-flex btn-dark" onclick="addStoryBlock()">➕ Agregar Story Block</button>
+            <button class="btn btn-flex btn-blue" onclick="playStoryBlocks()">▶️ Reproducir Episodio</button>
+            <button class="btn btn-flex btn-red" onclick="stopStoryBlocks()">⏹️ Detener</button>
+          </div>
+          <button class="btn btn-green" onclick="recordEpisodeVideo()">🎥 Grabar Episodio en Video (MP4 / WebM)</button>
+          <div id="blocksStatus" class="alert" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📱 Visor de Animación 9:16</h2>
+        <div class="stage-box">
+          <div class="phone-frame">
+            <canvas id="episodeCanvas" width="540" height="960"></canvas>
+            <iframe id="skillSandbox" sandbox="allow-scripts allow-same-origin" style="display:none;"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SOLO GOOGLE CONSOLE -->
+  <section id="tab-auditoria" class="panel">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>🔐 1. Conectar con Google Console (OAuth Client ID)</h2>
+        <div class="alert">
+          Conecta tu cuenta con permisos para detectar tu canal y desbloquear la subida de videos.
+          Asegúrate en <b>Google Cloud Console</b> de tener habilitada <b>YouTube Data API v3</b>.
+        </div>
+
+        <label>Google OAuth Client ID (termina en .apps.googleusercontent.com):</label>
+        <input type="text" id="googleClientId" placeholder="521707272155-xxxx.apps.googleusercontent.com" />
+        <button class="btn btn-blue" onclick="connectYouTube()">🔗 Conectar con Google Console (OAuth)</button>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+
+        <h2>🔑 2. Detectar Todos tus Canales (API Key de Google Console)</h2>
+        <p style="font-size:0.79rem;color:var(--muted);">
+          Funciona directo incluso en archivo local sin popups. En Google Console → <b>Credenciales → Crear credenciales → Clave de API</b>.
+        </p>
+        <label>Google Console API Key (empieza con AIza...):</label>
+        <input type="text" id="googleApiKey" placeholder="AIzaSy..." />
+        <label>Tus canales (pon los @nombres o links separados por coma):</label>
+        <input type="text" id="channelHandlesInput" placeholder="@MiCanal1, @MiCanal2" />
+        <button class="btn btn-gold" onclick="detectChannelsByApiKey()">🔎 Detectar y Auditar Mis Canales</button>
+
+        <div id="ytStatus" class="alert alert-red" style="display:none;"></div>
+        <div id="channelsOutput"></div>
+        <div id="videosAuditOutput"></div>
+      </div>
+
+      <div class="card">
+        <h2>🩺 3. ¿Por qué NO tengo vistas? (Diagnóstico Manual)</h2>
+        <label>Vistas promedio de tus últimos Shorts:</label>
+        <input type="number" id="diagViews" placeholder="Ej: 180" />
+        <label>% que se queda viendo ("Visto vs Deslizado"):</label>
+        <input type="number" id="diagRetention" placeholder="Ej: 45" />
+        <label>Duración promedio (segundos):</label>
+        <input type="number" id="diagDuration" placeholder="Ej: 34" />
+        <label>Gancho en los primeros 2 segundos:</label>
+        <select id="diagHook">
+          <option value="no">Lento / saludo / sin acción</option>
+          <option value="si">Directo con "¿Qué pasaría si...?" y acción</option>
+        </select>
+        <button class="btn btn-gold" onclick="runDiagnostic()">🔍 Analizar Canal</button>
+        <div id="diagResult" class="script-output" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: MONETIZACIÓN -->
+  <section id="tab-monetizar" class="panel">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>💰 Calculadora hacia Monetización</h2>
+        <label>Suscriptores (Meta: 1,000):</label>
+        <input type="number" id="monSubs" value="150" oninput="calcMonetization()" />
+        <label>Horas videos largos últimos 12 meses (Meta: 4,000):</label>
+        <input type="number" id="monHours" value="250" oninput="calcMonetization()" />
+        <label>Vistas Shorts últimos 90 días (Meta: 10,000,000):</label>
+        <input type="number" id="monShorts" value="20000" oninput="calcMonetization()" />
+
+        <h3>Suscriptores:</h3>
+        <div class="progress-bar"><div id="barSubs" class="progress-fill"></div></div>
+        <p id="txtSubs" style="font-size:0.79rem;margin-top:4px;color:var(--gold)"></p>
+        <h3>Horas (Videos Largos / Maratones):</h3>
+        <div class="progress-bar"><div id="barHours" class="progress-fill"></div></div>
+        <p id="txtHours" style="font-size:0.79rem;margin-top:4px;color:var(--gold)"></p>
+        <h3>Shorts (90 días):</h3>
+        <div class="progress-bar"><div id="barShorts" class="progress-fill"></div></div>
+        <p id="txtShorts" style="font-size:0.79rem;margin-top:4px;color:var(--gold)"></p>
+      </div>
+
+      <div class="card">
+        <h2>🏆 Fórmula de Canal Viral</h2>
+        <div class="alert alert-green">
+          <b>1. Personajes Propios Consistentes:</b> Usa siempre tus propios nombres y ropa única en tu Skill para que YouTube no lo marque como contenido repetitivo.
+        </div>
+        <div class="alert">
+          <b>2. Lunes a Sábado Shorts + Domingo Maratón:</b> Junta 12 historias en un video horizontal de 8-12 min los domingos para juntar las 4,000 horas muchísimo más rápido.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SUBIDA YOUTUBE -->
+  <section id="tab-subida" class="panel">
+    <div class="card" style="max-width:720px;margin:auto;">
+      <h2>🚀 Subir Video a YouTube (Con Permisos Google Console)</h2>
+      <div id="uploadAuthWarning" class="alert">
+        Conecta tu cuenta primero con tu <b>OAuth Client ID</b> en la pestaña <b>"3. Google Console & Canales"</b>.
+      </div>
+      <label>Elige tu video MP4/WebM desde el explorador:</label>
+      <input type="file" id="videoFileInput" accept="video/*" />
+      <label>Título Viral:</label>
+      <input type="text" id="videoTitle" placeholder="¿Qué pasaría si Fercho pierde su cuenta? 😱 #shorts" />
+      <label>Descripción + Hashtags:</label>
+      <textarea id="videoDesc">¿Qué harías tú en el Día 3? 😂🔥
+Suscríbete para más historias animadas.
+
+#FreeFire #HistoriasAnimadas #Shorts</textarea>
+      <label>Privacidad:</label>
+      <select id="videoPrivacy">
+        <option value="private">Privado</option>
+        <option value="unlisted">Oculto</option>
+        <option value="public">Público</option>
+      </select>
+      <button class="btn btn-green" onclick="uploadVideoToYouTube()">⬆️ Subir Video a mi Canal</button>
+      <div id="uploadProgress" class="alert" style="display:none;"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function openTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ===== CLAUDE SKILLS MANAGER =====
+  let savedSkills = JSON.parse(localStorage.getItem('ff_claude_skills') || '[]');
+  let activeSkillIdx = -1;
+  document.getElementById('claudeApiKey').value = localStorage.getItem('ff_claude_key') || '';
+  document.getElementById('claudeApiKey').addEventListener('change', (e) => localStorage.setItem('ff_claude_key', e.target.value.trim()));
+  document.getElementById('googleClientId').value = localStorage.getItem('ff_google_client_id') || '';
+  document.getElementById('googleClientId').addEventListener('change', (e) => localStorage.setItem('ff_google_client_id', e.target.value.trim()));
+  document.getElementById('googleApiKey').value = localStorage.getItem('ff_google_api_key') || '';
+  document.getElementById('googleApiKey').addEventListener('change', (e) => localStorage.setItem('ff_google_api_key', e.target.value.trim()));
+  document.getElementById('channelHandlesInput').value = localStorage.getItem('ff_channel_handles') || '';
+  document.getElementById('channelHandlesInput').addEventListener('change', (e) => localStorage.setItem('ff_channel_handles', e.target.value.trim()));
+
+  document.getElementById('skillFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      document.getElementById('skillName').value = file.name.replace(/\.[^/.]+$/, "");
+      document.getElementById('skillContent').value = ev.target.result;
+    };
+    reader.readAsText(file);
+  });
+
+  function saveSkill() {
+    const name = document.getElementById('skillName').value.trim() || 'Skill Sin Nombre';
+    const content = document.getElementById('skillContent').value.trim();
+    if (!content) return alert('Pega o sube el contenido de tu Skill primero.');
+    const existing = savedSkills.findIndex(s => s.name === name);
+    if (existing >= 0) savedSkills[existing].content = content;
+    else savedSkills.push({ name, content });
+    localStorage.setItem('ff_claude_skills', JSON.stringify(savedSkills));
+    activeSkillIdx = existing >= 0 ? existing : savedSkills.length - 1;
+    renderSkillsList();
+  }
+
+  function loadExampleSkill() {
+    document.getElementById('skillName').value = 'Anime What-If Story Director';
+    document.getElementById('skillContent').value =
+`# SKILL: Viral "What If" Anime Shorts Director
+Role: You are an expert anime animation director like Anijam AI.
+Rules:
+1. Always open in 0:00 with a curiosity hook: "¿Qué pasaría si...?"
+2. Structure in fast cuts: Gancho (3s) -> Día 1 (8s) -> Día 2 (10s) -> Día 3 Comedic Plot Twist (11s).
+3. Keep characters visually 100% consistent in every scene.
+4. Zero dead silence, exaggerated anime emotions (sweat drops, anger veins, heart eyes).
+5. If generating code: output a single self-contained 9:16 HTML5 Canvas animated short with scenes, mouth movement, camera zoom, and word-by-word bold subtitles.
+6. If generating Story Blocks: output JSON array with fields: title, subtitle, voice, imagePrompt, animPrompt.`;
+  }
+
+  function renderSkillsList() {
+    const box = document.getElementById('savedSkillsList');
+    if (!savedSkills.length) { box.innerHTML = '<span style="font-size:0.78rem;color:var(--muted)">No hay skills guardadas todavía.</span>'; return; }
+    box.innerHTML = '';
+    savedSkills.forEach((sk, idx) => {
+      const span = document.createElement('span');
+      span.className = 'skill-pill' + (idx === activeSkillIdx ? ' active' : '');
+      span.innerHTML = `🧩 ${sk.name} <b onclick="deleteSkill(event, ${idx})" style="color:#ff3b30;margin-left:4px;">✕</b>`;
+      span.onclick = () => {
+        activeSkillIdx = idx;
+        document.getElementById('skillName').value = sk.name;
+        document.getElementById('skillContent').value = sk.content;
+        renderSkillsList();
+      };
+      box.appendChild(span);
+    });
+  }
+
+  function deleteSkill(e, idx) {
+    e.stopPropagation();
+    savedSkills.splice(idx, 1);
+    localStorage.setItem('ff_claude_skills', JSON.stringify(savedSkills));
+    activeSkillIdx = -1;
+    renderSkillsList();
+  }
+  renderSkillsList();
+
+  // ===== PERSONAJES PROPIOS =====
+  document.getElementById('charBankUpload').addEventListener('change', (e) => {
+    const grid = document.getElementById('charBankGrid');
+    Array.from(e.target.files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const div = document.createElement('div');
+        div.className = 'char-card';
+        div.innerHTML = `<img src="${ev.target.result}" alt=""><span>${file.name.replace(/\.[^/.]+$/, "")}</span>`;
+        grid.appendChild(div);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  function rollOriginalPair() {
+    const p1 = ['Fercho', 'El Panas', 'Santi', 'Toby', 'Lucho', 'Nando', 'Mauri'][Math.floor(Math.random() * 7)];
+    const p2 = ['Kiko', 'Beto', 'Max', 'Rafa', 'Javi', 'Nico', 'Gael'][Math.floor(Math.random() * 7)];
+    document.getElementById('customCharsDesc').value =
+      `${p1} (sudadera amarilla neón, gorra verde hacia atrás, cadena dorada) y ${p2} (lentes redondos, chaleco azul eléctrico)`;
+  }
+
+  // ===== EJECUTAR SKILL + PROMPT =====
+  function buildMegaPromptText() {
+    const skill = document.getElementById('skillContent').value.trim() || 'Sigue estilo viral de historias animadas "¿Qué pasaría si...?" con Día 1, Día 2 y Día 3.';
+    const style = document.getElementById('anijamStyle').value;
+    const chars = document.getElementById('customCharsDesc').value.trim();
+    const prompt = document.getElementById('userPrompt').value.trim() || '¿Qué pasaría si Garena elimina todas las paredes gloo?';
+    const mode = document.getElementById('outputMode').value;
+
+    const formatInstr = mode === 'code'
+      ? `ENTREGA OBLIGATORIA: Devuelve ÚNICAMENTE un archivo HTML5 completo (<!DOCTYPE html>...) autocontenido en formato vertical 9:16 (width 100%, height 100%, Canvas o SVG animado a 60fps) que anime toda la historia por escenas automáticamente (con personajes moviéndose, bocas hablando, cambios de escena, efectos y subtítulos grandes palabra por palabra en español). Envuelve el HTML en \`\`\`html ... \`\`\`.`
+      : `ENTREGA OBLIGATORIA: Devuelve un arreglo JSON válido dentro de \`\`\`json ... \`\`\` con 4 objetos (Gancho, Día 1, Día 2, Día 3). Cada objeto debe tener: {"title": "...", "subtitle": "...", "voice": "...", "imagePrompt": "...", "animPrompt": "..."} listos para usar en Anijam AI / Kling / PixVerse.`;
+
+    return `=== CLAUDE SKILL ===\n${skill}\n\n=== ESTILO VISUAL ===\n${style}\n\n=== PERSONAJES ORIGINALES ===\n${chars}\n\n=== PROMPT DEL USUARIO ===\n${prompt}\n\n=== FORMATO DE SALIDA ===\n${formatInstr}`;
+  }
+
+  function copyMegaPrompt() {
+    navigator.clipboard.writeText(buildMegaPromptText());
+    const st = document.getElementById('claudeStatus');
+    st.style.display = 'block'; st.className = 'alert alert-green';
+    st.textContent = '✅ Súper-Prompt copiado. Pégalo en claude.ai o anijam.ai y pega su respuesta en la Pestaña 2.';
+  }
+
+  async function runSkillWithClaudeAPI() {
+    const apiKey = document.getElementById('claudeApiKey').value.trim();
+    const model = document.getElementById('claudeModel').value;
+    const mode = document.getElementById('outputMode').value;
+    const st = document.getElementById('claudeStatus');
+    const outBox = document.getElementById('claudeRawOutput');
+
+    if (!apiKey) {
+      st.style.display = 'block'; st.className = 'alert alert-red';
+      st.textContent = 'Pon tu API Key de Claude o usa el botón "Copiar Súper-Prompt (Sin API)".';
+      return;
+    }
+    st.style.display = 'block'; st.className = 'alert';
+    st.textContent = `⏳ Ejecutando tu Skill con ${model}...`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          model, max_tokens: 4096,
+          system: document.getElementById('skillContent').value.trim() || 'You are an expert Anijam-style anime animation director.',
+          messages: [{ role: 'user', content: buildMegaPromptText() }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Error en Claude API');
+
+      const text = (data.content || []).map(c => c.text || '').join('\n');
+      outBox.style.display = 'block'; outBox.textContent = text;
+
+      if (mode === 'code') {
+        const match = text.match(/```html\s*([\s\S]*?)```/i) || text.match(/(<!DOCTYPE html[\s\S]*<\/html>)/i);
+        if (match) {
+          document.getElementById('skillHtmlCode').value = match[1].trim();
+          document.getElementById('stageMode').value = 'sandbox';
+          switchStageMode(); runSandboxAnimation();
+          st.className = 'alert alert-green'; st.textContent = '✅ ¡Animación lista en la Pestaña 2 ("Estudio Anijam")!';
+          return;
+        }
+      } else {
+        const jMatch = text.match(/```json\s*([\s\S]*?)```/i) || text.match(/(\[\s*\{[\s\S]*\}\s*\])/);
+        if (jMatch) {
+          loadBlocksFromClaude(JSON.parse(jMatch[1]));
+          document.getElementById('stageMode').value = 'blocks';
+          switchStageMode();
+          st.className = 'alert alert-green'; st.textContent = '✅ ¡Story Blocks cargados en la Pestaña 2!';
+          return;
+        }
+      }
+      st.className = 'alert alert-green'; st.textContent = '✅ Respuesta lista abajo.';
+    } catch (err) {
+      st.className = 'alert alert-red'; st.textContent = '❌ Error: ' + err.message;
+    }
+  }
+
+  // ===== TAB 2: VISOR ANIJAM =====
+  function switchStageMode() {
+    const isSandbox = document.getElementById('stageMode').value === 'sandbox';
+    document.getElementById('sandboxControls').style.display = isSandbox ? 'block' : 'none';
+    document.getElementById('blocksControls').style.display = isSandbox ? 'none' : 'block';
+    document.getElementById('skillSandbox').style.display = isSandbox ? 'block' : 'none';
+    document.getElementById('episodeCanvas').style.display = isSandbox ? 'none' : 'block';
+  }
+
+  function runSandboxAnimation() {
+    const raw = document.getElementById('skillHtmlCode').value.trim();
+    if (!raw) return alert('Pega primero el código HTML animado de tu Claude Skill.');
+    const match = raw.match(/```html\s*([\s\S]*?)```/i);
+    document.getElementById('skillSandbox').srcdoc = match ? match[1] : raw;
+  }
+
+  function downloadSandboxHtml() {
+    const html = document.getElementById('skillHtmlCode').value.trim();
+    if (!html) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    a.download = 'animacion-claude-skill.html';
+    a.click();
+  }
+
+  let storyBlocks = [
+    { title: 'Escena 1: Gancho (0-3s)', subtitle: '¿Qué pasaría si Fercho cambia a su amigo por una tóxica?', imagePrompt: '', media: null, audio: null },
+    { title: 'Escena 2: Día 1', subtitle: 'Día 1: Fercho ignora la batalla por hablar con ella.', imagePrompt: '', media: null, audio: null },
+    { title: 'Escena 3: Día 2', subtitle: 'Día 2: Le regala todas las armas de Kiko.', imagePrompt: '', media: null, audio: null },
+    { title: 'Escena 4: Día 3 (Remate)', subtitle: 'Día 3: Kiko contrata un enemigo por 3,000 diamantes.', imagePrompt: '', media: null, audio: null }
+  ];
+
+  function loadBlocksFromClaude(arr) {
+    storyBlocks = arr.map((item, i) => ({
+      title: item.title || `Escena ${i + 1}`, subtitle: item.subtitle || item.voice || '',
+      imagePrompt: item.imagePrompt || '', media: null, audio: null
+    }));
+    renderStoryBlocks();
+  }
+
+  function addStoryBlock() {
+    storyBlocks.push({ title: `Escena ${storyBlocks.length + 1}`, subtitle: '', imagePrompt: '', media: null, audio: null });
+    renderStoryBlocks();
+  }
+
+  function renderStoryBlocks() {
+    const container = document.getElementById('storyBlocksContainer');
+    container.innerHTML = '';
+    storyBlocks.forEach((b, i) => {
+      const div = document.createElement('div');
+      div.className = 'story-block';
+      div.innerHTML = `
+        <div class="story-block-head">
+          <strong>${b.title}</strong>
+          <button class="btn btn-red" style="width:auto;padding:3px 8px;margin:0;font-size:0.72rem;" onclick="removeBlock(${i})">✕</button>
+        </div>
+        <label>Clip Animado (MP4/WebM) o Imagen:</label>
+        <input type="file" accept="video/*,image/*" onchange="setBlockMedia(${i}, this)" />
+        <label>Audio / Voz MP3 (opcional):</label>
+        <input type="file" accept="audio/*" onchange="setBlockAudio(${i}, this)" />
+        <label>Subtítulo animado:</label>
+        <input type="text" value="${(b.subtitle || '').replace(/"/g, '&quot;')}" oninput="storyBlocks[${i}].subtitle = this.value" />
+        ${b.imagePrompt ? `<p style="font-size:0.74rem;color:var(--muted);margin-top:6px;"><b>Prompt:</b> ${b.imagePrompt}</p>` : ''}
+      `;
+      container.appendChild(div);
+    });
+  }
+  renderStoryBlocks();
+
+  function removeBlock(i) { if (storyBlocks.length > 1) { storyBlocks.splice(i, 1); renderStoryBlocks(); } }
+  function setBlockMedia(i, input) {
+    const f = input.files[0]; if (!f) return;
+    const url = URL.createObjectURL(f);
+    if (f.type.startsWith('video/')) {
+      const v = document.createElement('video'); v.src = url; v.playsInline = true; v.preload = 'auto';
+      storyBlocks[i].media = { type: 'video', el: v };
+    } else {
+      const img = new Image(); img.src = url;
+      storyBlocks[i].media = { type: 'image', el: img };
+    }
+  }
+  function setBlockAudio(i, input) {
+    const f = input.files[0]; if (!f) return;
+    const a = document.createElement('audio'); a.src = URL.createObjectURL(f);
+    storyBlocks[i].audio = a;
+  }
+
+  const epCanvas = document.getElementById('episodeCanvas');
+  const epCtx = epCanvas.getContext('2d');
+  let epPlaying = false, epRaf = null;
+
+  function drawCover(el) {
+    const mw = el.videoWidth || el.width || 540, mh = el.videoHeight || el.height || 960;
+    const s = Math.max(540 / mw, 960 / mh);
+    epCtx.drawImage(el, (540 - mw * s) / 2, (960 - mh * s) / 2, mw * s, mh * s);
+  }
+
+  function drawWordSub(txt, t) {
+    if (!txt) return;
+    epCtx.save();
+    epCtx.font = '900 32px sans-serif'; epCtx.lineWidth = 9; epCtx.strokeStyle = '#000';
+    const words = txt.split(/\s+/);
+    const active = Math.floor(t * 3.5) % words.length;
+    const lines = []; let cur = '';
+    words.forEach(w => {
+      const test = cur ? cur + ' ' + w : w;
+      if (epCtx.measureText(test).width > 475) { lines.push(cur); cur = w; } else cur = test;
+    });
+    if (cur) lines.push(cur);
+    let y0 = 830 - lines.length * 36, wc = 0;
+    lines.forEach((line, li) => {
+      const y = y0 + li * 42;
+      let x = (540 - epCtx.measureText(line).width) / 2;
+      line.split(' ').forEach(w => {
+        const act = wc === active;
+        epCtx.textAlign = 'left';
+        epCtx.font = act ? '900 35px sans-serif' : '900 31px sans-serif';
+        epCtx.strokeText(w, x, act ? y - 4 : y);
+        epCtx.fillStyle = act ? '#ffcc00' : '#ffffff';
+        epCtx.fillText(w, x, act ? y - 4 : y);
+        x += epCtx.measureText(w + ' ').width; wc++;
+      });
+    });
+    epCtx.restore();
+  }
+
+  function stopStoryBlocks() {
+    epPlaying = false; cancelAnimationFrame(epRaf);
+    storyBlocks.forEach(b => {
+      if (b.media?.type === 'video') { b.media.el.pause(); b.media.el.currentTime = 0; }
+      if (b.audio) { b.audio.pause(); b.audio.currentTime = 0; }
+    });
+  }
+
+  function playStoryBlocks(onFinish) {
+    stopStoryBlocks();
+    const st = document.getElementById('blocksStatus');
+    st.style.display = 'block'; st.className = 'alert alert-green';
+    epPlaying = true; let idx = 0, startT = performance.now();
+
+    function nextOrFinish() {
+      if (storyBlocks[idx]?.audio) storyBlocks[idx].audio.pause();
+      idx++;
+      if (idx < storyBlocks.length && epPlaying) startBlock();
+      else { epPlaying = false; st.textContent = '✅ Episodio completado.'; if (onFinish) onFinish(); }
+    }
+    function startBlock() {
+      const b = storyBlocks[idx]; startT = performance.now();
+      st.textContent = `▶️ Reproduciendo ${b.title}...`;
+      if (b.audio) { b.audio.currentTime = 0; b.audio.play().catch(() => {}); }
+      if (b.media?.type === 'video') {
+        b.media.el.currentTime = 0; b.media.el.play().catch(() => {});
+        b.media.el.onended = nextOrFinish;
+      }
+    }
+    function tick(now) {
+      if (!epPlaying) return;
+      const b = storyBlocks[idx], t = (now - startT) / 1000;
+      epCtx.fillStyle = '#0f172a'; epCtx.fillRect(0, 0, 540, 960);
+      if (b.media) drawCover(b.media.el);
+      else { epCtx.fillStyle = '#ffcc00'; epCtx.font = 'bold 26px sans-serif'; epCtx.textAlign = 'center'; epCtx.fillText(b.title, 270, 440); }
+      drawWordSub(b.subtitle, t);
+      if ((!b.media || b.media.type === 'image') && t >= 4) { nextOrFinish(); return; }
+      epRaf = requestAnimationFrame(tick);
+    }
+    startBlock(); epRaf = requestAnimationFrame(tick);
+  }
+
+  function recordEpisodeVideo() {
+    const st = document.getElementById('blocksStatus');
+    if (!epCanvas.captureStream || typeof MediaRecorder === 'undefined') {
+      st.style.display = 'block'; st.className = 'alert alert-red';
+      st.textContent = 'Tu navegador no soporta grabación directa; usa Chrome en PC o grabador de pantalla.';
+      return;
+    }
+    const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+    const rec = new MediaRecorder(epCanvas.captureStream(30), { mimeType: mime });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+      a.download = mime.includes('mp4') ? 'episodio-anijam.mp4' : 'episodio-anijam.webm';
+      a.click();
+      st.className = 'alert alert-green'; st.textContent = '✅ ¡Episodio grabado y descargado!';
+    };
+    rec.start();
+    playStoryBlocks(() => setTimeout(() => rec.stop(), 300));
+  }
+
+  // ===== SOLO GOOGLE CONSOLE (OAUTH + API KEY) =====
+  let accessToken = null;
+
+  function connectYouTube() {
+    const clientId = document.getElementById('googleClientId').value.trim();
+    const statusBox = document.getElementById('ytStatus');
+    statusBox.style.display = 'block';
+
+    if (!clientId) {
+      statusBox.className = 'alert alert-red';
+      statusBox.textContent = 'Pega tu Client ID de Google Console (termina en .apps.googleusercontent.com).';
+      return;
+    }
+    if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+      statusBox.className = 'alert alert-red';
+      statusBox.textContent = '❌ El bloqueador de anuncios (escudo rojo) o tu navegador bloqueó el inicio de sesión de Google. Desactívalo para esta página y recarga (F5).';
+      return;
+    }
+    try {
+      google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload',
+        callback: async (resp) => {
+          if (resp.error) {
+            statusBox.className = 'alert alert-red';
+            statusBox.textContent = '❌ Error Google OAuth: ' + resp.error + (resp.error_description ? ' — ' + resp.error_description : '');
+            return;
+          }
+          accessToken = resp.access_token;
+          statusBox.className = 'alert alert-green';
+          statusBox.textContent = '✅ Conectado con Google Console. Detectando tu canal...';
+          document.getElementById('uploadAuthWarning').style.display = 'none';
+          await fetchMyChannelsOAuth();
+        }
+      }).requestAccessToken();
+    } catch (e) {
+      statusBox.className = 'alert alert-red';
+      statusBox.textContent = '❌ Error al abrir Google Console OAuth: ' + e.message;
+    }
+  }
+
+  async function fetchMyChannelsOAuth() {
+    const statusBox = document.getElementById('ytStatus');
+    const out = document.getElementById('channelsOutput');
+    const vOut = document.getElementById('videosAuditOutput');
+    out.innerHTML = ''; vOut.innerHTML = '';
+
+    const res = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true', {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      statusBox.className = 'alert alert-red';
+      statusBox.textContent = '❌ Error YouTube API: ' + (data.error?.message || res.status);
+      return;
+    }
+    if (!data.items?.length) {
+      statusBox.className = 'alert';
+      statusBox.textContent = '⚠️ Google inició sesión en una cuenta sin canal de YouTube (si tu canal es Cuenta de Marca, elígelo en la ventana de Google o usa tu API Key abajo).';
+      return;
+    }
+    await renderDetectedChannels(data.items, { bearer: accessToken });
+  }
+
+  async function detectChannelsByApiKey() {
+    const apiKey = document.getElementById('googleApiKey').value.trim();
+    const rawList = document.getElementById('channelHandlesInput').value.trim();
+    const statusBox = document.getElementById('ytStatus');
+    const out = document.getElementById('channelsOutput');
+    const vOut = document.getElementById('videosAuditOutput');
+    statusBox.style.display = 'block';
+
+    if (!apiKey) {
+      statusBox.className = 'alert alert-red';
+      statusBox.textContent = 'Pega tu Clave de API (AIza...) de Google Console.';
+      return;
+    }
+    if (!rawList) {
+      statusBox.className = 'alert alert-red';
+      statusBox.textContent = 'Escribe al menos un @canal o link de YouTube.';
+      return;
+    }
+
+    statusBox.className = 'alert';
+    statusBox.textContent = '⏳ Buscando tus canales con Google Console API Key...';
+    out.innerHTML = ''; vOut.innerHTML = '';
+
+    const entries = rawList.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+    const foundChannels = [];
+
+    for (const entry of entries) {
+      let queryParam = '';
+      const chMatch = entry.match(/\/channel\/(UC[\w-]+)/i);
+      if (chMatch) {
+        queryParam = `id=${encodeURIComponent(chMatch[1])}`;
+      } else if (/^UC[\w-]{20,}$/.test(entry)) {
+        queryParam = `id=${encodeURIComponent(entry)}`;
+      } else {
+        const handleMatch = entry.match(/@([\w.-]+)/);
+        const handle = handleMatch ? '@' + handleMatch[1] : '@' + entry.replace(/^https?:\/\/(www\.)?youtube\.com\//i, '').replace(/\/.*/, '');
+        queryParam = `forHandle=${encodeURIComponent(handle)}`;
+      }
+
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&${queryParam}&key=${encodeURIComponent(apiKey)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        statusBox.className = 'alert alert-red';
+        statusBox.textContent = '❌ Error Google Console API: ' + (data.error?.message || res.status);
+        return;
+      }
+      if (data.items?.length) foundChannels.push(...data.items);
+    }
+
+    if (!foundChannels.length) {
+      statusBox.className = 'alert alert-red';
+      statusBox.textContent = '⚠️ No se encontró ningún canal con esos @nombres o links.';
+      return;
+    }
+    statusBox.className = 'alert alert-green';
+    statusBox.textContent = `✅ Detectado(s) ${foundChannels.length} canal(es) con Google Console.`;
+    await renderDetectedChannels(foundChannels, { apiKey });
+  }
+
+  async function renderDetectedChannels(channels, auth) {
+    const out = document.getElementById('channelsOutput');
+    const vOut = document.getElementById('videosAuditOutput');
+    out.innerHTML = '<h3>Canales Detectados:</h3>';
+    vOut.innerHTML = '<h3>Auditoría de Videos Recientes (Por qué tienen o no vistas):</h3>';
+
+    const headers = auth.bearer ? { Authorization: `Bearer ${auth.bearer}` } : {};
+    const keyQ = auth.apiKey ? `&key=${encodeURIComponent(auth.apiKey)}` : '';
+
+    for (const ch of channels) {
+      const subs = Number(ch.statistics.subscriberCount || 0);
+      const views = Number(ch.statistics.viewCount || 0);
+      out.innerHTML += `
+        <div class="channel-box">
+          <img src="${ch.snippet.thumbnails.default.url}" alt="">
+          <div>
+            <strong>${ch.snippet.title}</strong><br>
+            <span class="badge">${subs.toLocaleString()} subs</span>
+            <span class="badge">${views.toLocaleString()} vistas</span>
+            <span class="badge">${ch.statistics.videoCount} videos</span>
+          </div>
+        </div>
+      `;
+
+      const uploadsId = ch.contentDetails?.relatedPlaylists?.uploads;
+      if (!uploadsId) continue;
+      const plRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=5&playlistId=${uploadsId}${keyQ}`, { headers });
+      const plData = await plRes.json();
+      if (!plData.items?.length) continue;
+
+      const ids = plData.items.map(i => i.contentDetails.videoId).join(',');
+      const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${ids}${keyQ}`, { headers });
+      const vData = await vRes.json();
+
+      vData.items.forEach(v => {
+        const vViews = Number(v.statistics.viewCount || 0);
+        const likes = Number(v.statistics.likeCount || 0);
+        const ratio = vViews > 0 ? ((likes / vViews) * 100).toFixed(1) : 0;
+        let tip = vViews < 500
+          ? '⚠️ Estancado en prueba inicial: cambia el gancho de 0:00-0:02 por "¿Qué pasaría si...?" y usa animación más dinámica.'
+          : vViews < 5000
+          ? '📈 Pasó la prueba inicial, pero falta retención >80% (quita silencios y acelera ritmo).'
+          : '🔥 Video viralizado: repite esta misma temática/estructura.';
+        vOut.innerHTML += `
+          <div class="video-row">
+            <strong>[${ch.snippet.title}] ${v.snippet.title}</strong><br>
+            👁️ ${vViews.toLocaleString()} vistas | 👍 ${likes.toLocaleString()} likes (${ratio}%)<br>
+            <span style="color:var(--gold)">${tip}</span>
+          </div>
+        `;
+      });
+    }
+  }
+
+  function runDiagnostic() {
+    const views = Number(document.getElementById('diagViews').value || 0);
+    const ret = Number(document.getElementById('diagRetention').value || 0);
+    const dur = Number(document.getElementById('diagDuration').value || 0);
+    const hook = document.getElementById('diagHook').value;
+    let r = '🩺 DIAGNÓSTICO:\n\n';
+    if (hook === 'no') r += '❌ ERROR #1: Arranca en 0:00 con "¿Qué pasaría si...?" y acción.\n\n';
+    if (ret > 0 && ret < 75) r += `❌ ERROR #2: Retención (${ret}%). Quita silencios y usa cortes cada 3 seg.\n\n`;
+    if (dur > 45) r += `⚠️ DURACIÓN (${dur}s): Acorta a 30-35 seg.\n\n`;
+    if (views < 1000) r += '📉 CONSEJO: Usa tu Claude Skill + animación estilo Anijam para retener >80%.';
+    const b = document.getElementById('diagResult'); b.style.display = 'block'; b.textContent = r;
+  }
+
+  function calcMonetization() {
+    const subs = Number(document.getElementById('monSubs').value || 0);
+    const hours = Number(document.getElementById('monHours').value || 0);
+    const shorts = Number(document.getElementById('monShorts').value || 0);
+    const p1 = Math.min(100, (subs / 1000) * 100).toFixed(1);
+    const p2 = Math.min(100, (hours / 4000) * 100).toFixed(1);
+    const p3 = Math.min(100, (shorts / 10000000) * 100).toFixed(2);
+    document.getElementById('barSubs').style.width = p1 + '%';
+    document.getElementById('txtSubs').textContent = `${subs.toLocaleString()} / 1,000 (${p1}%)`;
+    document.getElementById('barHours').style.width = p2 + '%';
+    document.getElementById('txtHours').textContent = `${hours.toLocaleString()} / 4,000h (${p2}%)`;
+    document.getElementById('barShorts').style.width = p3 + '%';
+    document.getElementById('txtShorts').textContent = `${shorts.toLocaleString()} / 10M (${p3}%)`;
+  }
+  calcMonetization();
+
+  async function uploadVideoToYouTube() {
+    const file = document.getElementById('videoFileInput').files[0];
+    const title = document.getElementById('videoTitle').value.trim();
+    const description = document.getElementById('videoDesc').value.trim();
+    const privacyStatus = document.getElementById('videoPrivacy').value;
+    const prog = document.getElementById('uploadProgress');
+    if (!accessToken) return alert('Conecta tu cuenta con OAuth Client ID en "3. Google Console & Canales".');
+    if (!file || !title) return alert('Elige un video y título.');
+    prog.style.display = 'block'; prog.className = 'alert'; prog.textContent = '⏳ Iniciando subida...';
+    try {
+      const initRes = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json', 'X-Upload-Content-Length': file.size, 'X-Upload-Content-Type': file.type },
+        body: JSON.stringify({ snippet: { title, description, categoryId: '20' }, status: { privacyStatus } })
+      });
+      const url = initRes.headers.get('Location');
+      if (!url) throw new Error('Sin URL de subida.');
+      const putRes = await fetch(url, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
+      if (!putRes.ok) throw new Error('Error al subir.');
+      const resData = await putRes.json();
+      prog.className = 'alert alert-green'; prog.textContent = `✅ ¡Subido! ID: ${resData.id}`;
+    } catch (err) {
+      prog.className = 'alert alert-red'; prog.textContent = '❌ ' + err.message;
+    }
+  }
+</script>
+</body>
+</html>
